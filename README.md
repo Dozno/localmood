@@ -1,11 +1,10 @@
 <div align="center">
 
-  <img src="media/ic_launcher_round_512.png" alt="Mood Cairns icon: a stacked cairn of colorful round stones topped by a smiling brown stone" height="300" width="300">
+  <img src="media/ic_launcher_round_512.png" alt="LocalMood icon: a stacked cairn of colorful round stones topped by a smiling brown stone" height="300" width="300">
   <br>
-  <img src="https://img.shields.io/github/downloads/lcdcode/mood-cairns/total?label=Downloads&style=for-the-badge&color=aac7ff&labelColor=0a305f">
+  <img src="https://img.shields.io/github/downloads/Dozno/localmood/total?label=Downloads&style=for-the-badge&color=aac7ff&labelColor=0a305f">
   <br>
-  <a href="https://f-droid.org/packages/com.lcdcode.moodcairns"><img alt="F-Droid" src="https://f-droid.org/badge/get-it-on.png" height="80"/></a>
-  <a href="https://github.com/lcdcode/mood-cairns/releases"><img alt="GitHub" src="https://user-images.githubusercontent.com/69304392/148696068-0cfea65d-b18f-4685-82b5-329a330b1c0d.png" height="80"/></a>
+  <a href="https://github.com/Dozno/localmood/releases"><img alt="GitHub" src="https://user-images.githubusercontent.com/69304392/148696068-0cfea65d-b18f-4685-82b5-329a330b1c0d.png" height="80"/></a>
 
 </div>
 
@@ -23,20 +22,6 @@
 
 A private, fully offline Android mood tracker. Log how you're feeling against your own scales, with your own tags, in your own time windows, on your own device. View charts to track your feelings over time. Nothing is ever uploaded to any cloud service and there is no tracking. Backup sync, if you want to, is your responsibility (Syncthing works well - encrypted exported backups can be found in `Documents/MoodCairns/`).
 
-## Notes about SDK and Methodology
-
-This project was developed as a proof of concept to *write, compile, and install all on-device using Termux.* I wanted the challenge of a self-contained mobile development platform.
-
-It targets Android SDK 35 and is still built entirely on-device, using Termux's native aapt2. Release builds are reproducible: a clean Termux build is byte-identical to a desktop Linux build.
-
-## AI Declaration
-
-Written with assistance from Claude Code and Opus 4.7.
-
-**All code is human reviewed and approved.**
-
-For more information, see [AI-DECLARATION.md](AI-DECLARATION.md)
-
 ## What it does
 
 - **Custom scales.** Five built-in scales (Happiness, Anxiety, Stress, Boredom,
@@ -47,6 +32,15 @@ For more information, see [AI-DECLARATION.md](AI-DECLARATION.md)
   a randomized time inside it. Tap the notification to jump straight to the
   log entry screen.
 - **History and charts.** Browse past entries, see per-scale trends over time.
+  Single-point series are drawn as dots so every logged scale stays visible even
+  when you only have one entry.
+- **Personal setup and three themes.** First-run setup asks for your name and
+  lets you pick a design theme: Retro RPG (monochrome), Vibrant Dark Dashboard,
+  or Editorial Minimalist. Each theme has its own palette, typography, home
+  layout, and bottom-navigation styling. You can switch themes and change your
+  name later in Settings.
+- **Bottom navigation.** Jump between Home, History, Charts, and Settings from a
+  theme-styled bottom navigation bar; detail screens keep their back button.
 - **Encrypted backups.** Manual export writes an AES-GCM-encrypted JSON file
   to `Documents/MoodCairns/`. The encryption key is derived from a backup
   passphrase you choose (minimum 8 characters) with PBKDF2-HMAC-SHA256 (600k
@@ -78,22 +72,6 @@ fails if any merged-manifest permission ever names `INTERNET`,
 If you want backups synced off-device, point Syncthing (or any file manager
 that can sync a folder) at `Documents/MoodCairns/`.
 
-## Translations
-
-LocalMood is ready for translation: every on-screen string, including the names
-of the built-in scales and tags, comes from Android string resources, and dates,
-times, and numbers follow each language's conventions. The language can be set in
-Settings → Language, or on first launch, independently of the phone's language.
-
-In addition to English, the app currently ships in German, Hindi, Polish, Russian, Spanish, Swedish, and Ukrainian.
-Translations are welcome as pull requests; [TRANSLATING.md](TRANSLATING.md) explains how, 
-and partial translations are fine.
-
-## Contact
-
-The best way to get in touch with me for issues, feature requests, etc. is right here on github.
-Just open an issue and I will usually respond within 3 business days.
-
 ## Tech stack
 
 - Kotlin + Jetpack Compose, Material 3
@@ -104,85 +82,6 @@ Just open an issue and I will usually respond within 3 business days.
 - commonmark-java for parsing journal Markdown (rendered by the app's own Compose code)
 - AndroidX Security Crypto (`EncryptedSharedPreferences`) for PIN material
 - `kotlinx.serialization` for the backup JSON envelope
-
-## Building for yourself
-
-### Requirements
-
-- JDK 21
-- Android SDK with platform 34+ and build-tools 34+
-- Gradle 8.10+ (the wrapper handles this)
-
-### Configure the SDK
-
-Create `local.properties` in the repo root pointing at your Android SDK:
-
-```
-sdk.dir=/path/to/your/android-sdk
-```
-
-### Build a debug APK
-
-```
-./gradlew :app:assembleDebug
-```
-
-Output lands at:
-
-```
-app/build/outputs/apk/debug/mood-cairns-x.x.x-debug.apk
-```
-
-This is what's used for personal-use installs — it's signed with the standard
-debug keystore but installs under the real `com.lcdcode.moodcairns` application id.
-
-**NOTE:** If using your own build, you will need to uninstall any other version first - 
-      YOU WILL LOSE ANY DATA YOU HAVE LOGGED ALREADY, so back up first.
-
-### Useful Gradle tasks
-
-```
-./gradlew :app:compileDebugKotlin       # type-check only, fast iteration
-./gradlew :app:verifyNoNetworkDebug     # verify privacy guard
-./gradlew :app:assembleDebug            # build Debug APK
-```
-
-## Project layout
-
-```
-app/src/main/java/com/moodcairns/
-  MainActivity.kt              # Compose host, handles deep-link from notifications
-  MoodApp.kt                   # hilt integration / notif setup
-  backup/                      # Encrypted JSON export/import
-  data/                        # Room entities, DAOs, repositories
-  notifications/               # PromptAlarmReceiver + channels
-  receivers/                   # boot receiver
-  security/                    # PIN hashing, lock state, db key crypto
-  ui/                          # Compose screens (entry, history, charts, settings, backup, lock)
-  widget/                      # Home-screen "Log mood" widget
-  work/                        # PromptScheduler + DailyScheduleWorker
-```
-
-## Screenshots
-
-<div align="center">
-
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Mood Cairns screenshot 1 - Entry screen with Mood scales" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Mood Cairns screenshot 2 - Top of Charts screen with chart type selectors" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Mood Cairns screenshot 3 - Scrolled-down Charts screen showing chart key" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Mood Cairns screenshot 4 - Bottom of Entry screen showing Tags" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Mood Cairns screenshot 5 - History screen showing latest entries" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Mood Cairns screenshot 6 - Tags edit screen with reordering handles" width="400">
-  <br>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" alt="Mood Cairns screenshot 7 - Main menu screen" width="400">
-  <br>
-
-</div>
 
 ## License
 
