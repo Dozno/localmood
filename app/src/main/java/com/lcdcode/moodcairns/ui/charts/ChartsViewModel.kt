@@ -233,9 +233,14 @@ class ChartsViewModel @Inject constructor(
         val startDay = effectiveStart.toEpochDay()
         val days = (f.end.toEpochDay() - startDay).toInt() + 1
 
-        val selected = if (!f.initialized || f.selected.isEmpty()) {
-            scaleList.filter { !it.archived }.map { it.id }.toSet()
-        } else f.selected
+        val activeScaleIds = scaleList.filter { !it.archived }.mapTo(HashSet()) { it.id }
+        // Only the very first load defaults to every active scale. Once initialized,
+        // an empty selection is intentional (deselecting the last scale stays empty).
+        val selected = if (!f.initialized) {
+            activeScaleIds
+        } else {
+            f.selected.filterTo(HashSet()) { it in activeScaleIds }
+        }
 
         fun isInRange(row: EntryWithValues): Boolean {
             val day = row.entry.recordedAt.atZone(zone).toLocalDate().toEpochDay() - startDay

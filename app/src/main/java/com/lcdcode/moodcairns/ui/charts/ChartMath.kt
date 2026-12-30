@@ -40,6 +40,12 @@ internal fun minuteX(local: LocalDateTime, startDate: LocalDate): Int {
 internal fun dayPointX(dayIndex: Int): Int = dayIndex * MINUTES_PER_DAY + DAY_POINT_MINUTE
 
 /**
+ * Last minute on the date axis for [totalDays] days: the final minute of the end
+ * date, never the following midnight (which is outside the selected range).
+ */
+internal fun dateAxisMaxX(totalDays: Int): Double = (totalDays * MINUTES_PER_DAY - 1).toDouble()
+
+/**
  * Triangular-kernel moving average centered on each day: day i+k weighs
  * `halfWindow + 1 - |k|`, so a one-day spike stays peaked on its own day and tapers
  * symmetrically instead of smearing into the days after it. Weighted per entry, so a

@@ -36,6 +36,13 @@ class ChartTimeAxisTest {
     }
 
     @Test
+    fun date_axis_ends_on_the_last_minute_of_the_selected_end_date() {
+        assertEquals((MINUTES_PER_DAY - 1).toDouble(), dateAxisMaxX(1), 0.0)
+        assertEquals((30 * MINUTES_PER_DAY - 1).toDouble(), dateAxisMaxX(30), 0.0)
+        assertEquals(29, minuteAxisPosition(dateAxisMaxX(30)).dayIndex)
+    }
+
+    @Test
     fun minute_axis_position_splits_day_and_minute() {
         assertEquals(MinuteAxisPosition(1, 0), minuteAxisPosition(1440.0))
         assertEquals(MinuteAxisPosition(1, 720), minuteAxisPosition(2160.0))

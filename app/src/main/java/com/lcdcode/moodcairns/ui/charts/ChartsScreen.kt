@@ -564,7 +564,7 @@ private fun ChartArea(
         val maxX = if (isHourly) {
             (HOURS_PER_DAY - 1).toDouble()
         } else {
-            (totalDays * MINUTES_PER_DAY).toDouble()
+            dateAxisMaxX(totalDays)
         }
         if (absoluteY) {
             CartesianLayerRangeProvider.fixed(minX = 0.0, maxX = maxX, minY = 0.0, maxY = 1.0)
@@ -576,6 +576,7 @@ private fun ChartArea(
     // A tap remembers the mode it was made in, so switching modes never reads a
     // minute-axis x as an hour (or vice versa) before the card is cleared.
     var tapped by remember { mutableStateOf<Pair<ChartMode, Double>?>(null) }
+    LaunchedEffect(mode, startDate, totalDays) { tapped = null }
     val currentMode by rememberUpdatedState(mode)
 
     val locale = currentLocale()
@@ -701,7 +702,7 @@ private fun ChartArea(
                     onDismiss = { tapped = null },
                 )
             } else {
-                val day = minuteAxisPosition(x).dayIndex.toInt()
+                val day = minuteAxisPosition(x).dayIndex.toInt().coerceIn(0, totalDays - 1)
                 TappedPointCard(
                     date = startDate.plusDays(day.toLong()),
                     entries = entriesByDay[day].orEmpty(),
