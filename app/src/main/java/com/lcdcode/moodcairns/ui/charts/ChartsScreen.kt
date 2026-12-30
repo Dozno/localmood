@@ -541,9 +541,18 @@ private fun ChartArea(
         }
     }
 
+    // A single point has no line segment to draw, so mark it with a dot instead of
+    // leaving the series invisible (once-per-day series already draw dots everywhere).
+    val singlePointScaleIds = remember(segments) {
+        segments.filter { it.points.size == 1 }.mapTo(HashSet()) { it.scale.id }
+    }
     // One style per scale, repeated for each run a once-per-day scale is split into.
     val lineByScaleId = nonEmpty.associate { s ->
-        s.scale.id to rememberLine(Color(s.scale.colorArgb), s.scale.oncePerDay)
+        s.scale.id to rememberLine(
+            color = Color(s.scale.colorArgb),
+            dotted = s.scale.oncePerDay,
+            showPoints = s.scale.id in singlePointScaleIds,
+        )
     }
     val lines = segments.map { lineByScaleId.getValue(it.scale.id) }
 
@@ -994,15 +1003,24 @@ private fun HelpEntry(term: String, explanation: String) {
 
 /**
  * A shaded line with straight segments, or for [dotted] a line with a dot per value and no
- * shading, which marks each day's single value. Straight segments (Vico's default) never
- * overshoot a scale's range the way curves can, so the chart only shows logged values.
+ * shading, which marks each day's single value. A regular line with only one plotted value
+ * ([showPoints]) also gets a dot, since a one-point line would otherwise draw nothing.
+ * Straight segments (Vico's default) never overshoot a scale's range the way curves can, so
+ * the chart only shows logged values.
  */
 @Composable
-private fun rememberLine(color: Color, dotted: Boolean): LineCartesianLayer.Line {
+private fun rememberLine(color: Color, dotted: Boolean, showPoints: Boolean): LineCartesianLayer.Line {
     val dot = rememberShapeComponent(fill = fill(color), shape = CorneredShape.Pill)
-    return remember(color, dotted, dot) {
+    return remember(color, dotted, showPoints, dot) {
         val lineFill = LineCartesianLayer.LineFill.single(fill(color))
         if (dotted) {
+            LineCartesianLayer.Line(
+                fill = lineFill,
+                pointProvider = LineCartesianLayer.PointProvider.single(
+                    LineCartesianLayer.Point(dot, sizeDp = POINT_SERIES_DOT_DP),
+                ),
+            )
+        } else if (showPoints) {
             LineCartesianLayer.Line(
                 fill = lineFill,
                 pointProvider = LineCartesianLayer.PointProvider.single(
