@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.data.repo
 
+import com.lcdcode.moodcairns.data.db.MoodDatabase
 import com.lcdcode.moodcairns.data.db.MoodDatabaseHolder
 import com.lcdcode.moodcairns.data.entity.Scale
 import kotlinx.coroutines.flow.Flow
@@ -12,8 +13,12 @@ import javax.inject.Singleton
 class ScaleRepository @Inject constructor(private val holder: MoodDatabaseHolder) {
     private fun dao() = holder.scaleDao()
 
-    fun observeActive(): Flow<List<Scale>> = flow { emitAll(dao().observeActive()) }
-    fun observeAll(): Flow<List<Scale>> = flow { emitAll(dao().observeAll()) }
+    fun observeActive(): Flow<List<Scale>> = observed { it.scaleDao().observeActive() }
+    fun observeAll(): Flow<List<Scale>> = observed { it.scaleDao().observeAll() }
+
+    private fun <T> observed(block: (MoodDatabase) -> Flow<T>): Flow<T> = flow {
+        emitAll(block(holder.awaitDatabase()))
+    }
 
     suspend fun byId(id: Long): Scale? = dao().byId(id)
     suspend fun upsert(scale: Scale) {

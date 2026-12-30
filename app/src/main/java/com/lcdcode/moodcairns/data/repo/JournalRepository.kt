@@ -35,7 +35,9 @@ class JournalRepository @Inject constructor(
     suspend fun save(day: LocalDate, body: String, now: Instant = Instant.now()) =
         dao().saveDay(day, body, now)
 
-    fun observeMeta(): Flow<List<JournalDocMeta>> = flow { emitAll(dao().observeMeta()) }
+    fun observeMeta(): Flow<List<JournalDocMeta>> = flow {
+        emitAll(holder.awaitDatabase().journalDao().observeMeta())
+    }
 
     suspend fun search(raw: String): List<JournalSearchRow> {
         val query = buildFtsQuery(raw)

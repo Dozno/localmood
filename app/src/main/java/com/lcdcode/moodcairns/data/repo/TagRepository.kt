@@ -1,5 +1,6 @@
 package com.lcdcode.moodcairns.data.repo
 
+import com.lcdcode.moodcairns.data.db.MoodDatabase
 import com.lcdcode.moodcairns.data.db.MoodDatabaseHolder
 import com.lcdcode.moodcairns.data.entity.BuiltInTagCategory
 import com.lcdcode.moodcairns.data.entity.Tag
@@ -15,8 +16,12 @@ class TagRepository @Inject constructor(private val holder: MoodDatabaseHolder) 
     private fun dao() = holder.tagDao()
     private fun categoryDao() = holder.tagCategoryDao()
 
+    private fun <T> observed(block: (MoodDatabase) -> Flow<T>): Flow<T> = flow {
+        emitAll(block(holder.awaitDatabase()))
+    }
+
     /** All tags in display order (category order, then tag order). */
-    fun observeAll(): Flow<List<Tag>> = flow { emitAll(dao().observeAll()) }
+    fun observeAll(): Flow<List<Tag>> = observed { it.tagDao().observeAll() }
 
     suspend fun byId(id: Long): Tag? = dao().byId(id)
     suspend fun upsert(tag: Tag) {
@@ -28,7 +33,7 @@ class TagRepository @Inject constructor(private val holder: MoodDatabaseHolder) 
     suspend fun nextSortOrder(categoryId: String): Int = dao().maxSortOrder(categoryId) + 1
 
     /** Categories in display order. */
-    fun observeCategories(): Flow<List<TagCategory>> = flow { emitAll(categoryDao().observeAll()) }
+    fun observeCategories(): Flow<List<TagCategory>> = observed { it.tagCategoryDao().observeAll() }
 
     suspend fun allCategories(): List<TagCategory> = categoryDao().all()
 

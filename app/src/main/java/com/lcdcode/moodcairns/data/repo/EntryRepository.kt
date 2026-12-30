@@ -2,6 +2,7 @@ package com.lcdcode.moodcairns.data.repo
 
 import com.lcdcode.moodcairns.data.dao.EntryWithValues
 import com.lcdcode.moodcairns.data.dao.ScaleDayStatusRow
+import com.lcdcode.moodcairns.data.db.MoodDatabase
 import com.lcdcode.moodcairns.data.db.MoodDatabaseHolder
 import com.lcdcode.moodcairns.data.entity.Entry
 import com.lcdcode.moodcairns.data.entity.EntryValue
@@ -19,21 +20,31 @@ class EntryRepository @Inject constructor(private val holder: MoodDatabaseHolder
 
     private fun dao() = holder.entryDao()
 
-    fun observeAll(): Flow<List<EntryWithValues>> = flow { emitAll(dao().observeAll()) }
+    fun observeAll(): Flow<List<EntryWithValues>> = observed { it.entryDao().observeAll() }
 
     fun observeRange(from: Instant, toExclusive: Instant): Flow<List<EntryWithValues>> =
-        flow { emitAll(dao().observeRange(from, toExclusive)) }
+        observed { it.entryDao().observeRange(from, toExclusive) }
 
     fun observeEarliestRecordedAt(): Flow<Instant?> =
-        flow { emitAll(dao().observeEarliestRecordedAt()) }
+        observed { it.entryDao().observeEarliestRecordedAt() }
 
     fun observeDayScaleLog(
         from: Instant,
         toExclusive: Instant,
         excludeEntryId: Long,
-    ): Flow<DayScaleLog> = flow {
-        val rows = dao().observeScaleDayStatusBetween(from, toExclusive, excludeEntryId)
-        emitAll(rows.map(DayScaleLog::of))
+    ): Flow<DayScaleLog> = observed { database ->
+        database.entryDao()
+            .observeScaleDayStatusBetween(from, toExclusive, excludeEntryId)
+            .map(DayScaleLog::of)
+    }
+
+    /**
+     * Waits for unlock instead of touching a closed DB. A foreground lifecycle can
+     * restart a collector just before the lock screen replaces it; suspension lets
+     * that collector cancel cleanly on lock rather than crashing.
+     */
+    private fun <T> observed(block: (MoodDatabase) -> Flow<T>): Flow<T> = flow {
+        emitAll(block(holder.awaitDatabase()))
     }
 
     suspend fun save(
