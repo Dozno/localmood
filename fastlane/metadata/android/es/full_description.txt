@@ -19,7 +19,7 @@ Si quieres sincronizar las copias de seguridad fuera del dispositivo, apunta Syn
 
 <b>Contacto</b>
 
-La mejor forma de comunicar problemas, pedir funciones, etc. es la página de incidencias (Issues) en github.com/lcdcode/mood-cairns. Suelo responder en un plazo de 3 días hábiles.
+La mejor forma de comunicar problemas, pedir funciones, etc. es la página de incidencias (Issues) en github.com/Dozno/localmood. Suelo responder en un plazo de 3 días hábiles.
 
 <b>Código fuente</b>
 

@@ -19,7 +19,7 @@ Wenn du Sicherungen auf andere Geräte synchronisieren möchtest, richte Syncthi
 
 <b>Kontakt</b>
 
-Probleme, Funktionswünsche usw. meldest du am besten auf der Issues-Seite unter github.com/lcdcode/mood-cairns. Ich antworte normalerweise innerhalb von 3 Werktagen.
+Probleme, Funktionswünsche usw. meldest du am besten auf der Issues-Seite unter github.com/Dozno/localmood. Ich antworte normalerweise innerhalb von 3 Werktagen.
 
 <b>Quellcode</b>
 

@@ -19,7 +19,7 @@ Jeśli chcesz synchronizować kopie zapasowe z innymi urządzeniami, skieruj Syn
 
 <b>Kontakt</b>
 
-Najlepszym sposobem na zgłoszenie problemu, propozycję funkcji itp. jest strona Issues na github.com/lcdcode/mood-cairns. Zwykle odpowiadam w ciągu 3 dni roboczych.
+Najlepszym sposobem na zgłoszenie problemu, propozycję funkcji itp. jest strona Issues na github.com/Dozno/localmood. Zwykle odpowiadam w ciągu 3 dni roboczych.
 
 <b>Kod źródłowy</b>
 

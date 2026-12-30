@@ -38,8 +38,8 @@ import androidx.core.net.toUri
 import com.lcdcode.moodcairns.BuildConfig
 import com.lcdcode.moodcairns.R
 
-private const val RELEASES_URL = "https://github.com/lcdcode/mood-cairns/releases/latest"
-private const val ISSUES_URL = "https://github.com/lcdcode/mood-cairns/issues"
+private const val RELEASES_URL = "https://github.com/Dozno/localmood/releases/latest"
+private const val ISSUES_URL = "https://github.com/Dozno/localmood/issues"
 private const val AUTHOR = "lcdcode"
 
 @OptIn(ExperimentalMaterial3Api::class)

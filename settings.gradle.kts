@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MoodCairns"
+rootProject.name = "LocalMood"
 include(":app")

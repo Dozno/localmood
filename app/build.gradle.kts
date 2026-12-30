@@ -20,6 +20,7 @@ import org.gradle.kotlin.dsl.register
 import org.w3c.dom.Element
 import org.xml.sax.InputSource
 import java.io.StringReader
+import java.util.Properties
 import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
@@ -78,13 +79,13 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.lcdcode.moodcairns"
+        applicationId = "com.dozno.localmood"
         minSdk = 29
         targetSdk = 35
-        versionCode = 15
-        versionName = "1.3.2"
+        versionCode = 1
+        versionName = "1.0.0"
         buildConfigField("String", "THIRD_PARTY_NOTICES_ASSET", "\"$THIRD_PARTY_NOTICES_ASSET\"")
-        base.archivesName = "mood-cairns-$versionName"
+        base.archivesName = "localmood-$versionName"
     }
 
     androidResources {
@@ -98,10 +99,20 @@ android {
         localeFilters += PSEUDO_LOCALE_ACCENTED
     }
 
-    val releaseStoreFile = findProperty("MOOD_CAIRNS_STORE_FILE") as String?
-    val releaseStorePassword = findProperty("MOOD_CAIRNS_STORE_PASSWORD") as String?
-    val releaseKeyAlias = findProperty("MOOD_CAIRNS_KEY_ALIAS") as String?
-    val releaseKeyPassword = findProperty("MOOD_CAIRNS_KEY_PASSWORD") as String?
+    // Release signing comes from Gradle properties or an untracked project-local
+    // keystore.properties (ignored by git), so no secrets ever live in the repo.
+    val localSigningProperties = Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.isFile) file.inputStream().use { load(it) }
+    }
+    fun signingProperty(name: String): String? =
+        (findProperty(name) as String?)?.takeIf { it.isNotBlank() }
+            ?: localSigningProperties.getProperty(name)?.takeIf { it.isNotBlank() }
+
+    val releaseStoreFile = signingProperty("MOOD_CAIRNS_STORE_FILE")
+    val releaseStorePassword = signingProperty("MOOD_CAIRNS_STORE_PASSWORD")
+    val releaseKeyAlias = signingProperty("MOOD_CAIRNS_KEY_ALIAS")
+    val releaseKeyPassword = signingProperty("MOOD_CAIRNS_KEY_PASSWORD")
     val hasReleaseSigning = listOf(
         releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword,
     ).all { !it.isNullOrBlank() }

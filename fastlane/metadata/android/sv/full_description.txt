@@ -18,8 +18,8 @@ Om du vill synkronisera säkerhetskopiorna till en annan enhet kan du använda S
 
 <b>Kontakt</b>
 
-Rapportera gärna problem och föreslå nya funktioner under Issues på github.com/lcdcode/mood-cairns. Jag brukar svara inom tre arbetsdagar.
+Rapportera gärna problem och föreslå nya funktioner under Issues på github.com/Dozno/localmood. Jag brukar svara inom tre arbetsdagar.
 
 <b>Källkod</b>
 
-Mood Cairns är fri programvara med öppen källkod under licensen GPL-3.0-only. Appen bygger på Kotlin, Jetpack Compose, Room, SQLCipher och AndroidX.
+LocalMood är fri programvara med öppen källkod under licensen GPL-3.0-only. Appen bygger på Kotlin, Jetpack Compose, Room, SQLCipher och AndroidX.
