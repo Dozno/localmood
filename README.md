@@ -14,8 +14,8 @@
 > [Mood Cairns](https://github.com/lcdcode/mood-cairns) by lcdcode. This is no
 > longer a purely visual reskin: some app behavior has changed as well. It adds
 > a first-run setup screen (name and theme selection), three design themes with
-> distinct home layouts and bottom navigation, and fixes single-point series so
-> all logged scales are visible on charts. Data handling, encrypted backups, and
+> distinct home layouts and bottom navigation, and marks every plotted chart
+> value with a visible dot so all logged scales stay clear. Data handling, encrypted backups, and
 > the offline privacy contract remain unchanged. For the original project,
 > releases, and issue tracker, visit
 > **https://github.com/lcdcode/mood-cairns**.
@@ -32,8 +32,8 @@ A private, fully offline Android mood tracker. Log how you're feeling against yo
   a randomized time inside it. Tap the notification to jump straight to the
   log entry screen.
 - **History and charts.** Browse past entries, see per-scale trends over time.
-  Single-point series are drawn as dots so every logged scale stays visible even
-  when you only have one entry.
+  Every plotted value is drawn with a dot so single-point and short series stay
+  visible for every logged scale.
 - **Personal setup and three themes.** First-run setup asks for your name and
   lets you pick a design theme: Retro RPG (monochrome), Vibrant Dark Dashboard,
   or Editorial Minimalist. Each theme has its own palette, typography, home
