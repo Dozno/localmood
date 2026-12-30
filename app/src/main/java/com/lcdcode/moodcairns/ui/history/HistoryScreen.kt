@@ -92,7 +92,7 @@ private const val TAG_PANEL_MAX_SCREEN_FRACTION = 0.4f
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onAddPast: () -> Unit,
     onEdit: (Long) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel(),
@@ -106,11 +106,13 @@ fun HistoryScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.history_mood_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back),
-                        )
+                    onBack?.let { back ->
+                        IconButton(onClick = back) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.common_back),
+                            )
+                        }
                     }
                 },
             )

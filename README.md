@@ -11,6 +11,14 @@
 
 # Mood Cairns
 
+> **Fork notice:** This repository is just a visual (UX) redesign fork of
+> [lcdcode/mood-cairns](https://github.com/lcdcode/mood-cairns). The app's
+> functionality, data handling, privacy guarantees, and offline behavior are
+> unchanged. Only the look and feel is different: a first-run setup screen,
+> three selectable design themes with distinct home layouts, and a bottom
+> navigation panel. For the original project, releases, and issue tracker,
+> visit **https://github.com/lcdcode/mood-cairns**.
+
 A private, fully offline Android mood tracker. Log how you're feeling against your own scales, with your own tags, in your own time windows, on your own device. View charts to track your feelings over time. Nothing is ever uploaded to any cloud service and there is no tracking. Backup sync, if you want to, is your responsibility (Syncthing works well - encrypted exported backups can be found in `Documents/MoodCairns/`).
 
 ## Notes about SDK and Methodology

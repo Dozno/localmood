@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,6 +34,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lcdcode.moodcairns.R
 import com.lcdcode.moodcairns.data.entity.PromptWindow
 import com.lcdcode.moodcairns.security.ScreenCaptureGate
+import com.lcdcode.moodcairns.ui.common.ThemeOptionCard
 import com.lcdcode.moodcairns.ui.common.UiText
 import com.lcdcode.moodcairns.ui.common.asString
 import com.lcdcode.moodcairns.ui.common.displayLabel
@@ -60,10 +63,10 @@ import com.lcdcode.moodcairns.ui.common.rememberSkeletonDateFormat
 import java.time.Duration
 import java.time.LocalTime
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
+    onBack: (() -> Unit)? = null,
     onAddWindow: () -> Unit,
     onEditWindow: (Long) -> Unit,
     onChangePin: () -> Unit,
@@ -114,11 +117,13 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.common_back),
-                        )
+                    onBack?.let { back ->
+                        IconButton(onClick = back) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.common_back),
+                            )
+                        }
                     }
                 },
             )
@@ -133,9 +138,67 @@ fun SettingsScreen(
 
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 16.dp,
+                top = 8.dp,
+                end = 16.dp,
+                bottom = 24.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { SectionHeader(stringResource(R.string.settings_section_personalization)) }
+            item {
+                OutlinedTextField(
+                    value = state.userName,
+                    onValueChange = viewModel::setUserName,
+                    label = { Text(stringResource(R.string.settings_name_label)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                )
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.settings_theme_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    val themeOptions = listOf(
+                        Triple(
+                            stringResource(R.string.settings_theme_rpg),
+                            stringResource(R.string.setup_theme_rpg_desc),
+                            0,
+                        ),
+                        Triple(
+                            stringResource(R.string.settings_theme_vibrant),
+                            stringResource(R.string.setup_theme_vibrant_desc),
+                            1,
+                        ),
+                        Triple(
+                            stringResource(R.string.settings_theme_editorial),
+                            stringResource(R.string.setup_theme_editorial_desc),
+                            2,
+                        ),
+                    )
+                    Column(
+                        modifier = Modifier.selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        themeOptions.forEach { (title, description, index) ->
+                            ThemeOptionCard(
+                                title = title,
+                                description = description,
+                                themeIndex = index,
+                                selected = state.designTheme == index,
+                                onClick = { viewModel.setDesignTheme(index) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item { HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp)) }
             item { SectionHeader(stringResource(R.string.settings_section_language)) }
             item { LanguageSettingRow(onClick = { showLanguagePicker = true }) }
 

@@ -155,8 +155,16 @@
     <string name="notif_prompt_text">Log how you\'re feeling</string>
     <string name="notif_test_title">Test notification</string>
 
+    <!-- Bottom navigation. nav_history is the compact label for the Mood history page. -->
+    <string name="nav_home">Home</string>
+    <string name="nav_history">History</string>
+
     <!-- Home screen -->
     <string name="home_tagline">Log how you\'re feeling, privately.</string>
+    <!-- Dashboard greeting. %1$s is the name entered during setup. -->
+    <string name="home_greeting">Hello, %1$s</string>
+    <!-- Heading over secondary destinations in the Editorial home layout. -->
+    <string name="home_more">More</string>
     <string name="home_log_mood">Log mood</string>
     <string name="home_mood_history">Mood history</string>
     <string name="home_open_journal">Open journal</string>
@@ -525,6 +533,27 @@
 
     <!-- Settings screen -->
     <string name="settings_title">Settings</string>
+    <string name="settings_section_personalization">Personalization</string>
+    <string name="settings_name_label">Name</string>
+    <string name="settings_theme_label">Design theme</string>
+    <string name="settings_theme_rpg">Retro RPG</string>
+    <string name="settings_theme_vibrant">Vibrant Dark</string>
+    <string name="settings_theme_editorial">Editorial</string>
+
+    <!-- Setup screen -->
+    <string name="setup_title">Welcome to Mood Cairns</string>
+    <string name="setup_heading">Personalize your sanctuary</string>
+    <string name="setup_subtitle">Enter your name and pick a designated design theme to match your style.</string>
+    <string name="setup_name_label">Your Name</string>
+    <string name="setup_name_placeholder">e.g. Alex</string>
+    <string name="setup_theme_heading">Choose Design Theme</string>
+    <string name="setup_theme_rpg">Retro RPG (Monochrome)</string>
+    <string name="setup_theme_rpg_desc">Bold stark black &amp; white, high-contrast retro chunks &amp; arcade energy.</string>
+    <string name="setup_theme_vibrant">Vibrant Dark Dashboard</string>
+    <string name="setup_theme_vibrant_desc">Deep immersive dark canvas with burnt orange and electric blue accents.</string>
+    <string name="setup_theme_editorial">Editorial Minimalist</string>
+    <string name="setup_theme_editorial_desc">Clean off-white editorial aesthetic with fine borders and refined typography.</string>
+    <string name="setup_get_started">Get Started</string>
     <string name="settings_section_language">Language</string>
     <string name="settings_section_prompt_windows">Prompt windows</string>
     <string name="settings_add_window">Add window</string>

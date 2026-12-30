@@ -10,15 +10,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lcdcode.moodcairns.security.LockManager
@@ -26,6 +30,7 @@ import com.lcdcode.moodcairns.security.LockState
 import com.lcdcode.moodcairns.security.ScreenCaptureGate
 import com.lcdcode.moodcairns.security.shouldSecureWindow
 import com.lcdcode.moodcairns.settings.LocalizedSurfaces
+import com.lcdcode.moodcairns.settings.UserSettings
 import com.lcdcode.moodcairns.ui.AppNav
 import com.lcdcode.moodcairns.ui.NotificationEntryArgs
 import com.lcdcode.moodcairns.ui.lock.BiometricOfferHost
@@ -35,6 +40,7 @@ import com.lcdcode.moodcairns.ui.lock.MigratingScreen
 import com.lcdcode.moodcairns.ui.lock.MigrationFailedScreen
 import com.lcdcode.moodcairns.ui.lock.SetPinScreen
 import com.lcdcode.moodcairns.ui.theme.MoodCairnsTheme
+import com.lcdcode.moodcairns.ui.theme.THEME_VIBRANT_DARK
 import com.lcdcode.moodcairns.data.entity.PromptSlot
 import com.lcdcode.moodcairns.notifications.PromptAlarmReceiver
 import com.lcdcode.moodcairns.work.PromptScheduler
@@ -52,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var scheduler: PromptScheduler
     @Inject lateinit var localizedSurfaces: LocalizedSurfaces
     @Inject lateinit var screenCaptureGate: ScreenCaptureGate
+    @Inject lateinit var userSettings: UserSettings
 
     private val pendingEntryArgs = MutableStateFlow<NotificationEntryArgs?>(null)
 
@@ -71,7 +78,17 @@ class MainActivity : AppCompatActivity() {
         scheduler.ensureDailyRolloverScheduled()
 
         setContent {
-            MoodCairnsTheme {
+            val designTheme by userSettings.designTheme.collectAsStateWithLifecycle()
+            MoodCairnsTheme(designTheme = designTheme) {
+                // The vibrant theme is always dark, so keep system bar icons legible.
+                val darkSystemBars = designTheme == THEME_VIBRANT_DARK || isSystemInDarkTheme()
+                val view = LocalView.current
+                SideEffect {
+                    WindowCompat.getInsetsController(window, view).apply {
+                        isAppearanceLightStatusBars = !darkSystemBars
+                        isAppearanceLightNavigationBars = !darkSystemBars
+                    }
+                }
                 Surface(Modifier.fillMaxSize()) {
                     val state by lockManager.state.collectAsStateWithLifecycle()
                     val captureAllowedUntil by screenCaptureGate.allowedUntil
@@ -119,7 +136,10 @@ class MainActivity : AppCompatActivity() {
                                 message = s.message,
                             )
                             LockState.Unlocked -> {
+                                val setupCompleted by userSettings.setupCompleted.collectAsStateWithLifecycle()
                                 AppNav(
+                                    setupCompleted = setupCompleted,
+                                    designTheme = designTheme,
                                     initialEntryArgs = pendingArgs,
                                     onEntryArgsConsumed = { pendingEntryArgs.value = null },
                                 )

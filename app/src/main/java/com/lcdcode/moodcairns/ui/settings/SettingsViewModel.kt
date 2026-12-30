@@ -9,6 +9,7 @@ import com.lcdcode.moodcairns.security.LockRepository
 import com.lcdcode.moodcairns.security.ScreenCaptureGate
 import com.lcdcode.moodcairns.settings.BackupReminder
 import com.lcdcode.moodcairns.settings.JournalSettings
+import com.lcdcode.moodcairns.settings.UserSettings
 import com.lcdcode.moodcairns.work.PromptScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,8 @@ data class SettingsUiState(
     val allowUnsafeExports: Boolean = false,
     val journalEnabled: Boolean = JournalSettings.DEFAULT_ENABLED,
     val backupReminderEnabled: Boolean = BackupReminder.DEFAULT_ENABLED,
+    val userName: String = "",
+    val designTheme: Int = 0,
     /** Remaining screen-capture opt-out in ms, or 0 when screenshots are blocked. */
     val screenshotsRemainingMs: Long = 0L,
     val loaded: Boolean = false,
@@ -44,11 +47,18 @@ class SettingsViewModel @Inject constructor(
     private val screenCaptureGate: ScreenCaptureGate,
     private val journalSettings: JournalSettings,
     private val backupReminder: BackupReminder,
+    private val userSettings: UserSettings,
 ) : ViewModel() {
 
     private val lockState = MutableStateFlow(
         Triple(lockRepo.timeoutMs, lockManager.canBiometricUnlock(), 0),
     )
+
+    private val userPrefs: StateFlow<Pair<String, Int>> = combine(
+        userSettings.userName,
+        userSettings.designTheme,
+    ) { userName, designTheme -> userName to designTheme }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "" to 0)
 
     val state: StateFlow<SettingsUiState> = combine(
         windowsRepo.observeAll(),
@@ -64,13 +74,19 @@ class SettingsViewModel @Inject constructor(
             windows = windows,
             lockTimeoutMs = lock.first,
             biometricEnabled = lock.second,
-            // Re-read on each emission so returning from the Change/Set PIN
-            // screen (which bumps the counter via refresh) reflects the new mode.
             pinSet = lockRepo.isPinSet(),
             allowUnsafeExports = lockRepo.allowUnsafeExports,
             loaded = true,
         )
+    }.combine(userPrefs) { base, userPair ->
+        base.copy(
+            userName = userPair.first,
+            designTheme = userPair.second,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    fun setUserName(name: String) = userSettings.setUserName(name)
+    fun setDesignTheme(themeIndex: Int) = userSettings.setDesignTheme(themeIndex)
 
     /** Re-evaluate lock-derived state, e.g. after returning from Change/Set PIN. */
     fun refresh() = lockState.update {

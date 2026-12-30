@@ -31,6 +31,7 @@ class HardcodedUiTextTest {
 
     private companion object {
         val EXTRACTED_FILES = listOf(
+            "ui/AppBottomBar.kt",
             "notifications/NotificationChannels.kt",
             "notifications/PromptAlarmReceiver.kt",
             "ui/about/AboutScreen.kt",
@@ -39,9 +40,12 @@ class HardcodedUiTextTest {
             "ui/charts/ChartAxis.kt",
             "ui/charts/ChartsScreen.kt",
             "ui/common/EntrySlotUi.kt",
+            "ui/common/Press.kt",
             "ui/common/ScaleFormat.kt",
+            "ui/common/ThemePicker.kt",
             "ui/entry/EntryScreen.kt",
             "ui/history/HistoryScreen.kt",
+            "ui/home/HomeLayouts.kt",
             "ui/home/HomeScreen.kt",
             "ui/journal/JournalHistoryScreen.kt",
             "ui/journal/JournalScreen.kt",
@@ -61,6 +65,7 @@ class HardcodedUiTextTest {
             "ui/settings/LanguagePicker.kt",
             "ui/settings/PromptWindowEditScreen.kt",
             "ui/settings/SettingsScreen.kt",
+            "ui/setup/SetupScreen.kt",
             "ui/tags/CategoryDialogs.kt",
             "ui/tags/TagCategoryUi.kt",
             "ui/tags/TagChipGroups.kt",
