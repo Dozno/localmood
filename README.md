@@ -9,15 +9,17 @@
 
 </div>
 
-# Mood Cairns
+# LocalMood
 
-> **Fork notice:** This repository is just a visual (UX) redesign fork of
-> [lcdcode/mood-cairns](https://github.com/lcdcode/mood-cairns). The app's
-> functionality, data handling, privacy guarantees, and offline behavior are
-> unchanged. Only the look and feel is different: a first-run setup screen,
-> three selectable design themes with distinct home layouts, and a bottom
-> navigation panel. For the original project, releases, and issue tracker,
-> visit **https://github.com/lcdcode/mood-cairns**.
+> **Fork notice:** LocalMood is a modified fork of
+> [Mood Cairns](https://github.com/lcdcode/mood-cairns) by lcdcode. This is no
+> longer a purely visual reskin: some app behavior has changed as well. It adds
+> a first-run setup screen (name and theme selection), three design themes with
+> distinct home layouts and bottom navigation, and fixes single-point series so
+> all logged scales are visible on charts. Data handling, encrypted backups, and
+> the offline privacy contract remain unchanged. For the original project,
+> releases, and issue tracker, visit
+> **https://github.com/lcdcode/mood-cairns**.
 
 A private, fully offline Android mood tracker. Log how you're feeling against your own scales, with your own tags, in your own time windows, on your own device. View charts to track your feelings over time. Nothing is ever uploaded to any cloud service and there is no tracking. Backup sync, if you want to, is your responsibility (Syncthing works well - encrypted exported backups can be found in `Documents/MoodCairns/`).
 
@@ -78,7 +80,7 @@ that can sync a folder) at `Documents/MoodCairns/`.
 
 ## Translations
 
-Mood Cairns is ready for translation: every on-screen string, including the names
+LocalMood is ready for translation: every on-screen string, including the names
 of the built-in scales and tags, comes from Android string resources, and dates,
 times, and numbers follow each language's conventions. The language can be set in
 Settings → Language, or on first launch, independently of the phone's language.
@@ -184,9 +186,10 @@ app/src/main/java/com/moodcairns/
 
 ## License
 
-Copyright (C) 2026 lcdcode
+Copyright (C) 2026 lcdcode (Mood Cairns)
 
-Mood Cairns is free software: you can redistribute it and/or modify it under the terms 
+LocalMood is a modified fork of Mood Cairns. It is free software: you can
+redistribute it and/or modify it under the terms 
 of the GNU General Public License as published by the Free Software Foundation, either 
 version 3 of the License, or (at your option) any later version. It is distributed 
 WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or 
